@@ -56,6 +56,37 @@ export function criarMascote(opcoes = {}) {
     mascote.add(faixa);
   }
 
+  // Cantoneiras douradas nos cantos da capa
+  const ouro = mat(0xffd34d, { roughness: 0.3, metalness: 0.6 });
+  for (const sy of [1, -1]) {
+    const t = new THREE.Shape();
+    t.moveTo(0, 0); t.lineTo(-0.26, 0); t.lineTo(0, -0.26 ); t.lineTo(0, 0);
+    const c = new THREE.Mesh(new THREE.ExtrudeGeometry(t, { depth: 0.02, bevelEnabled: true, bevelSize: 0.012, bevelThickness: 0.01, bevelSegments: 2 }), ouro);
+    c.scale.y = sy;
+    c.position.set(L / 2 - 0.03, sy * (A / 2 - 0.03), E / 2 - 0.005);
+    mascote.add(c);
+  }
+
+  // Emblema de estrela na parte de baixo da capa
+  const estrelaForma = new THREE.Shape();
+  for (let i = 0; i < 10; i++) {
+    const r = i % 2 ? 0.045 : 0.11;
+    const ang = Math.PI / 2 + (i * Math.PI) / 5;
+    const x = Math.cos(ang) * r, y = Math.sin(ang) * r;
+    i ? estrelaForma.lineTo(x, y) : estrelaForma.moveTo(x, y);
+  }
+  const estrela = new THREE.Mesh(new THREE.ExtrudeGeometry(estrelaForma, { depth: 0.025, bevelEnabled: true, bevelSize: 0.01, bevelThickness: 0.01, bevelSegments: 2 }), ouro);
+  estrela.position.set(0.04, -A / 2 + 0.42, E / 2 - 0.005);
+  mascote.add(estrela);
+
+  // Nervuras na lombada
+  for (const y of [-0.6, -0.2, 0.2, 0.6]) {
+    const n = new THREE.Mesh(new THREE.CapsuleGeometry(0.035, E - 0.12, 4, 8), mat(CORES.mostardaEscura));
+    n.rotation.x = Math.PI / 2;
+    n.position.set(-L / 2 - 0.01, y, 0);
+    mascote.add(n);
+  }
+
   // Rosto
   const rosto = new THREE.Group();
   rosto.position.set(0.04, 0.12, E / 2 + 0.01);

@@ -36,29 +36,87 @@ function luzes(scene, alvo = new THREE.Vector3()) {
 const plano = (cor, extra = {}) =>
   new THREE.MeshStandardMaterial({ color: cor, flatShading: true, roughness: 0.85, ...extra });
 
-// ---------- Foto de perfil ----------
+// ---------- Foto de perfil: mini diorama com o mascote numa pilha de livros ----------
+function livroDeitado(l, a, e, cor, corPaginas = 0xfff4e0) {
+  const g = new THREE.Group();
+  const capaMat = plano(cor, { flatShading: false, roughness: 0.6 });
+  const capaG = new THREE.BoxGeometry(l, 0.05, a);
+  const cima = new THREE.Mesh(capaG, capaMat); cima.position.y = e - 0.025;
+  const baixo = new THREE.Mesh(capaG, capaMat); baixo.position.y = 0.025;
+  const lomb = new THREE.Mesh(new THREE.BoxGeometry(0.06, e, a), capaMat); lomb.position.set(-l / 2 + 0.03, e / 2, 0);
+  const pags = new THREE.Mesh(new THREE.BoxGeometry(l - 0.08, e - 0.08, a - 0.06), plano(corPaginas, { flatShading: false, roughness: 0.95 }));
+  pags.position.set(0.02, e / 2, 0);
+  const faixa = new THREE.Mesh(new THREE.BoxGeometry(0.07, e + 0.004, a + 0.004), plano(0xffd34d, { flatShading: false, metalness: 0.5, roughness: 0.35 }));
+  faixa.position.set(-l / 2 + 0.25, e / 2, 0);
+  g.add(cima, baixo, lomb, pags, faixa);
+  g.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  return g;
+}
+
+function planta() {
+  const g = new THREE.Group();
+  const vaso = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.16, 0.34, 7), plano(0xd9744a));
+  vaso.position.y = 0.17;
+  const terra = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.02, 7), plano(0x4a3020));
+  terra.position.y = 0.33;
+  g.add(vaso, terra);
+  const folhaMat = plano(0x3c9a68);
+  for (let i = 0; i < 6; i++) {
+    const f = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.55, 4), folhaMat);
+    const ang = (i / 6) * Math.PI * 2;
+    f.position.set(Math.cos(ang) * 0.08, 0.55, Math.sin(ang) * 0.08);
+    f.rotation.set(Math.sin(ang) * 0.5, 0, -Math.cos(ang) * 0.5);
+    g.add(f);
+  }
+  g.traverse((o) => { if (o.isMesh) o.castShadow = true; });
+  return g;
+}
+
 export function perfil(largura, altura) {
   const { renderer, scene } = base(largura, altura, CORES.roxo);
   luzes(scene, new THREE.Vector3(0, 1.2, 0));
 
+  // Círculo de luz atrás
+  const halo = new THREE.Mesh(new THREE.CircleGeometry(2.15, 64), new THREE.MeshBasicMaterial({ color: CORES.roxoClaro }));
+  halo.position.set(0, 1.5, -2);
+  scene.add(halo);
+  const anel = new THREE.Mesh(new THREE.RingGeometry(2.25, 2.32, 64), new THREE.MeshBasicMaterial({ color: CORES.mostarda }));
+  anel.position.set(0, 1.5, -2);
+  scene.add(anel);
+
+  // Plataforma low-poly
+  const plat = new THREE.Mesh(new THREE.CylinderGeometry(1.75, 1.75, 0.18, 8), plano(0x5b3f94));
+  plat.position.y = -0.09;
+  const platBase = new THREE.Mesh(new THREE.CylinderGeometry(1.75, 1.35, 0.4, 8), plano(0x3a2764));
+  platBase.position.y = -0.38;
+  plat.receiveShadow = true;
+  scene.add(plat, platBase);
+
+  // Pilha de livros
+  const l1 = livroDeitado(1.7, 1.15, 0.28, 0x2f8a7a);
+  l1.rotation.y = 0.12;
+  const l2 = livroDeitado(1.5, 1.0, 0.24, 0xe8445a);
+  l2.position.y = 0.28; l2.rotation.y = -0.15;
+  scene.add(l1, l2);
+
   const mascote = criarMascote();
+  mascote.position.y = 0.52;
   mascote.rotation.y = -0.28;
   scene.add(mascote);
 
-  // Sombra no chão invisível
-  const chao = new THREE.Mesh(new THREE.PlaneGeometry(20, 20), new THREE.ShadowMaterial({ opacity: 0.35 }));
-  chao.rotation.x = -Math.PI / 2;
-  chao.receiveShadow = true;
-  scene.add(chao);
-
-  // Círculo de luz atrás do mascote
-  const halo = new THREE.Mesh(new THREE.CircleGeometry(1.75, 64), new THREE.MeshBasicMaterial({ color: CORES.roxoClaro }));
-  halo.position.set(0, 1.35, -1.2);
-  scene.add(halo);
+  // Planta e livrinhos de lado
+  const p = planta();
+  p.position.set(1.25, 0, -0.35);
+  scene.add(p);
+  const l3 = livroDeitado(0.6, 0.45, 0.14, 0xf5b700);
+  l3.position.set(-1.3, 0, 0.2); l3.rotation.y = 0.5;
+  const l4 = livroDeitado(0.55, 0.4, 0.12, 0x2f8a7a);
+  l4.position.set(-1.28, 0.14, 0.2); l4.rotation.y = 0.2;
+  scene.add(l3, l4);
 
   // Estrelinhas low-poly
   const estrelaMat = plano(CORES.mostarda, { emissive: CORES.mostarda, emissiveIntensity: 0.25 });
-  for (const [x, y, s] of [[-1.55, 2.35, 0.13], [1.6, 2.1, 0.1], [-1.4, 0.6, 0.08], [1.45, 0.75, 0.12]]) {
+  for (const [x, y, s] of [[-1.75, 3.0, 0.14], [1.8, 2.75, 0.11], [-1.95, 1.4, 0.08], [1.95, 1.55, 0.12], [-0.9, 3.55, 0.07], [1.0, 3.5, 0.08]]) {
     const e = new THREE.Mesh(new THREE.OctahedronGeometry(s), estrelaMat);
     e.position.set(x, y, 0.2);
     e.rotation.set(0.4, 0.6, 0);
@@ -66,8 +124,8 @@ export function perfil(largura, altura) {
   }
 
   const camera = new THREE.PerspectiveCamera(30, largura / altura, 0.1, 100);
-  camera.position.set(0, 1.55, 7.6);
-  camera.lookAt(0, 1.3, 0);
+  camera.position.set(0, 3.0, 9.6);
+  camera.lookAt(0, 1.35, 0);
   return { renderer, scene, camera };
 }
 

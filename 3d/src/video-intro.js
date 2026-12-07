@@ -124,9 +124,20 @@ export function criar(largura, altura) {
   const fim = encerramento(scene);
 
   const camera = new THREE.PerspectiveCamera(42, largura / altura, 0.1, 100);
-  const duracao = 28;
+  // Marcos de tempo [tempo original da animação, tempo no vídeo final], ajustados à narração.
+  // A animação foi desenhada em 28 s; o vídeo final tem 25,5 s com as falas encaixadas.
+  const marcos = [[0, 0], [4.5, 5.0], [10.4, 9.4], [16.2, 14.2], [22.9, 18.4], [28, 25.5]];
+  const duracao = marcos[marcos.length - 1][1];
+  const warp = (tv) => {
+    for (let i = 1; i < marcos.length; i++) {
+      const [a0, v0] = marcos[i - 1], [a1, v1] = marcos[i];
+      if (tv <= v1) return a0 + ((tv - v0) / (v1 - v0)) * (a1 - a0);
+    }
+    return marcos[marcos.length - 1][0];
+  };
 
-  function atualizar(t) {
+  function atualizar(tv) {
+    const t = warp(tv);
     // Câmera: começa perto do Tomo, abre para mostrar os mundos e gira devagar
     const abre = suave(entre(t, 3.5, 6));
     const fecha = suave(entre(t, 22, 23.5));
@@ -181,7 +192,8 @@ export function criar(largura, altura) {
     [16.2, 22.2, ['Os livros que estão', '*bombando* e os que', '*viraram filme*']],
     [22.9, 28.0, ['*Segue* o canal!'], 'tem livro novo toda semana'],
   ];
-  function textos(t) {
+  function textos(tv) {
+    const t = warp(tv);
     return roteiro
       .filter(([a, b]) => t >= a && t < b)
       .map(([a, b, linhas, sub]) => ({ linhas, sub, entrada: suave(entre(t, a, a + 0.35)), saida: suave(entre(t, b - 0.3, b)) }));

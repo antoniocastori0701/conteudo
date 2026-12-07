@@ -125,8 +125,8 @@ export function criar(largura, altura) {
 
   const camera = new THREE.PerspectiveCamera(42, largura / altura, 0.1, 100);
   // Marcos de tempo [tempo original da animação, tempo no vídeo final], ajustados à narração.
-  // A animação foi desenhada em 28 s; o vídeo final tem 25,5 s com as falas encaixadas.
-  const marcos = [[0, 0], [4.5, 5.0], [10.4, 9.4], [16.2, 14.2], [22.9, 18.4], [28, 25.5]];
+  // A animação foi desenhada em 28 s; o vídeo final tem 20,5 s com as falas encaixadas.
+  const marcos = [[0, 0], [4.5, 4.45], [10.4, 7.5], [16.2, 11.25], [22.9, 14.5], [28, 20.5]];
   const duracao = marcos[marcos.length - 1][1];
   const warp = (tv) => {
     for (let i = 1; i < marcos.length; i++) {

@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { criarMascote, CORES } from './mascote.js';
 
-function base(largura, altura, fundo) {
+export function base(largura, altura, fundo) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
   renderer.setSize(largura, altura);
   renderer.setPixelRatio(1);
@@ -16,7 +16,7 @@ function base(largura, altura, fundo) {
   return { renderer, scene };
 }
 
-function luzes(scene, alvo = new THREE.Vector3()) {
+export function luzes(scene, alvo = new THREE.Vector3()) {
   scene.add(new THREE.HemisphereLight(0xfff1dc, 0x3a2760, 1.4));
   const sol = new THREE.DirectionalLight(0xffffff, 2.6);
   sol.position.set(4, 7, 6);
@@ -33,11 +33,11 @@ function luzes(scene, alvo = new THREE.Vector3()) {
   scene.add(contorno);
 }
 
-const plano = (cor, extra = {}) =>
+export const plano = (cor, extra = {}) =>
   new THREE.MeshStandardMaterial({ color: cor, flatShading: true, roughness: 0.85, ...extra });
 
 // ---------- Foto de perfil: mini diorama com o mascote numa pilha de livros ----------
-function livroDeitado(l, a, e, cor, corPaginas = 0xfff4e0) {
+export function livroDeitado(l, a, e, cor, corPaginas = 0xfff4e0) {
   const g = new THREE.Group();
   const capaMat = plano(cor, { flatShading: false, roughness: 0.6 });
   const capaG = new THREE.BoxGeometry(l, 0.05, a);
@@ -53,7 +53,7 @@ function livroDeitado(l, a, e, cor, corPaginas = 0xfff4e0) {
   return g;
 }
 
-function planta() {
+export function planta() {
   const g = new THREE.Group();
   const vaso = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.16, 0.34, 7), plano(0xd9744a));
   vaso.position.y = 0.17;
@@ -130,7 +130,7 @@ export function perfil(largura, altura) {
 }
 
 // ---------- Diorama de exemplo: floresta de neve com um poste de luz ----------
-function arvore(altura, cor) {
+export function arvore(altura, cor) {
   const g = new THREE.Group();
   const tronco = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.09, 0.4, 5), plano(0x6b4a2f));
   tronco.position.y = 0.2;
@@ -149,7 +149,7 @@ function arvore(altura, cor) {
   return g;
 }
 
-function poste() {
+export function poste() {
   const g = new THREE.Group();
   const ferro = plano(0x2a2a35, { flatShading: false, roughness: 0.4, metalness: 0.3 });
   const haste = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.06, 2.2, 8), ferro);

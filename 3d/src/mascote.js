@@ -105,7 +105,8 @@ export function criarMascote(opcoes = {}) {
     g.position.set(x, 0.12, 0);
     return g;
   };
-  rosto.add(olho(-0.27), olho(0.27));
+  const olhos = [olho(-0.27), olho(0.27)];
+  rosto.add(...olhos);
 
   // Sobrancelhas
   for (const x of [-0.27, 0.27]) {
@@ -141,16 +142,20 @@ export function criarMascote(opcoes = {}) {
   fita.rotation.z = -0.35;
   mascote.add(fita);
 
-  // Bracinhos e pezinhos
+  // Bracinhos (cada um num grupo com pivô no ombro, para poder acenar) e pezinhos
   const membroMat = mat(CORES.roxo);
+  const bracos = [];
   for (const lado of [-1, 1]) {
+    const ombro = new THREE.Group();
+    ombro.position.set(lado * (L / 2 + 0.02), 0.08, 0.05);
     const braco = new THREE.Mesh(new THREE.CapsuleGeometry(0.07, 0.35, 6, 12), membroMat);
-    braco.position.set(lado * (L / 2 + 0.1), -0.15, 0.05);
+    braco.position.set(lado * 0.08, -0.23, 0);
     braco.rotation.z = lado * 0.5;
-    mascote.add(braco);
     const mao = new THREE.Mesh(new THREE.SphereGeometry(0.1, 20, 16), membroMat);
-    mao.position.set(lado * (L / 2 + 0.2), -0.36, 0.05);
-    mascote.add(mao);
+    mao.position.set(lado * 0.18, -0.44, 0);
+    ombro.add(braco, mao);
+    mascote.add(ombro);
+    bracos.push(ombro);
 
     const pe = new THREE.Mesh(new THREE.SphereGeometry(0.16, 24, 16), membroMat);
     pe.scale.set(1.2, 0.6, 1.5);
@@ -168,5 +173,7 @@ export function criarMascote(opcoes = {}) {
   mascote.position.y = A / 2 + 0.17;
   const raiz = new THREE.Group();
   raiz.add(mascote);
+  // Partes animáveis: corpo (para pular/esticar), braços (ombro esquerdo, direito) e olhos (piscar)
+  raiz.userData = { corpo: mascote, bracos, olhos, alturaBase: mascote.position.y };
   return raiz;
 }

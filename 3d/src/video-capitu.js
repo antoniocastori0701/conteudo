@@ -6,19 +6,19 @@ import { base, plano, livroDeitado } from './cenas.js';
 import { animarMascote, encerramento, suave, pulo, entre } from './animacao.js';
 import { pessoa } from './personagens.js';
 
-// Durações estimadas; troque pelas medidas na narração (narrar.py).
+// Durações medidas na narração (python3 narrar.py audio/capitu-narracao.mp3 audio/capitu-cortes.json ...).
 export const FALAS = [
-  { texto: 'Capitu traiu ou não traiu? Essa pergunta divide o Brasil há mais de 120 anos.', dur: 4.6 },
-  { texto: 'Eu sou o Tomo, e hoje a gente vai julgar Dom Casmurro, de Machado de Assis. Você decide no final!', dur: 5.9 },
-  { texto: 'Bentinho e Capitu se apaixonam ainda crianças, vizinhos no Rio de Janeiro. Ela tinha os famosos olhos de ressaca: olhos que puxam a gente, como o mar.', dur: 8.0 },
-  { texto: 'Eles se casam, e o melhor amigo de Bentinho, Escobar, vive com eles. Até que nasce o filho do casal, Ezequiel.', dur: 6.4 },
-  { texto: 'Com o tempo, Bentinho começa a achar que o menino é a cara do Escobar. E o ciúme toma conta de tudo.', dur: 5.4 },
-  { texto: 'De um lado, a acusação: os olhares de Capitu, e o menino cada vez mais parecido com Escobar.', dur: 5.0 },
-  { texto: 'Do outro, a defesa: quem conta a história é o próprio Bentinho. Um narrador ciumento, que desconfiava de tudo desde criança.', dur: 6.4 },
-  { texto: 'Ou seja: a gente só conhece a versão dele. E a Capitu nunca pôde se defender.', dur: 4.4 },
-  { texto: 'Machado de Assis nunca deu a resposta. Mais de cem anos depois, a gente continua discutindo. E é isso que faz o livro ser genial.', dur: 6.8 },
-  { texto: 'Vale a pena? Nota 10. E como é domínio público, dá pra ler de graça.', dur: 4.4 },
-  { texto: 'E aí: Capitu traiu ou não traiu? Comenta aqui embaixo... e segue o Tomo!', dur: 4.4 },
+  { texto: 'Capitu traiu ou não traiu? Essa pergunta divide o Brasil há mais de 120 anos.', dur: 6.14 },
+  { texto: 'Eu sou o Tomo, e hoje a gente vai julgar Dom Casmurro, de Machado de Assis. Você decide no final!', dur: 5.92 },
+  { texto: 'Bentinho e Capitu se apaixonam ainda crianças, vizinhos no Rio de Janeiro. Ela tinha os famosos olhos de ressaca: olhos que puxam a gente, como o mar.', dur: 9.99 },
+  { texto: 'Eles se casam, e o melhor amigo de Bentinho, Escobar, vive com eles. Até que nasce o filho do casal, Ezequiel.', dur: 6.73 },
+  { texto: 'Com o tempo, Bentinho começa a achar que o menino é a cara do Escobar. E o ciúme toma conta de tudo.', dur: 5.87 },
+  { texto: 'De um lado, a acusação: os olhares de Capitu, e o menino cada vez mais parecido com Escobar.', dur: 6.13 },
+  { texto: 'Do outro, a defesa: quem conta a história é o próprio Bentinho. Um narrador ciumento, que desconfiava de tudo desde criança.', dur: 7.75 },
+  { texto: 'Ou seja: a gente só conhece a versão dele. E a Capitu nunca pôde se defender.', dur: 5.12 },
+  { texto: 'Machado de Assis nunca deu a resposta. Mais de cem anos depois, a gente continua discutindo. E é isso que faz o livro ser genial.', dur: 8.29 },
+  { texto: 'Vale a pena? Nota 10. E como é domínio público, dá pra ler de graça.', dur: 4.48 },
+  { texto: 'E aí: Capitu traiu ou não traiu? Comenta aqui embaixo... e segue o Tomo!', dur: 5.33 },
 ];
 const PAUSA = 0.4, INICIO = 0.5, FIM_EXTRA = 2.6;
 

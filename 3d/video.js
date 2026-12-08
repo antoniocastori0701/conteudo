@@ -13,6 +13,8 @@ const args = process.argv.slice(2);
 const nome = args[0] || 'intro';
 const fps = Number(args[args.indexOf('--fps') + 1]) || 30;
 const teste = args.includes('--teste') ? Number(args[args.indexOf('--teste') + 1]) : 0;
+// --ss N: renderiza N vezes maior e reduz (supersampling), para bordas mais nítidas
+const ss = args.includes('--ss') ? Number(args[args.indexOf('--ss') + 1]) : 1;
 const L = 1080, A = 1920;
 
 const tipos = { '.js': 'text/javascript' };
@@ -25,6 +27,8 @@ const servidor = http.createServer((req, res) => {
 </head><body><script type="module">
 import { criar } from '/src/video-${nome}.js';
 const v = criar(${L}, ${A});
+v.renderer.setPixelRatio(${ss});
+v.renderer.setSize(${L}, ${A});
 const tela = document.createElement('canvas');
 tela.width = ${L}; tela.height = ${A};
 const ctx = tela.getContext('2d');
@@ -51,7 +55,8 @@ function linhaRica(texto, y, tamanho) {
 window.quadro = (t) => {
   v.atualizar(t);
   v.renderer.render(v.scene, v.camera);
-  ctx.drawImage(v.renderer.domElement, 0, 0);
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(v.renderer.domElement, 0, 0, ${L}, ${A});
   ctx.textBaseline = 'middle';
   for (const bloco of v.textos(t)) {
     const alfa = bloco.entrada * (1 - bloco.saida);
@@ -64,7 +69,7 @@ window.quadro = (t) => {
     if (bloco.sub) linhaRica('*' + bloco.sub + '*', y + 10, 50);
     ctx.restore();
   }
-  return tela.toDataURL('image/jpeg', 0.93);
+  return tela.toDataURL('image/jpeg', 0.97);
 };
 window.duracao = v.duracao;
 window.pronto = true;
@@ -103,6 +108,6 @@ if (!teste) {
   const mp4 = path.join(raiz, 'saida', `video-${nome}.mp4`);
   execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(fps), '-i', path.join(pasta, 'q%05d.jpg'),
     '-f', 'lavfi', '-i', 'anullsrc=r=44100:cl=stereo', '-shortest',
-    '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '18', '-preset', 'medium', '-c:a', 'aac', '-movflags', '+faststart', mp4]);
+    '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '14', '-preset', 'slow', '-profile:v', 'high', '-c:a', 'aac', '-movflags', '+faststart', mp4]);
   console.log('salvo', mp4);
 }

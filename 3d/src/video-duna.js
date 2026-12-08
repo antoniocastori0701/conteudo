@@ -5,19 +5,19 @@ import { criarMascote, CORES } from './mascote.js';
 import { base, plano, livroDeitado } from './cenas.js';
 import { animarMascote, encerramento, suave, pulo, entre } from './animacao.js';
 
-// Duração de cada fala em segundos. Estimativa até a narração chegar; depois troque pelos tempos medidos.
+// Duração de cada fala em segundos, medida na narração (python3 narrar.py audio/duna-narracao.mp3 audio/duna-cortes.json ...).
 export const FALAS = [
-  { texto: 'Esse livro foi lançado em 1965... e até hoje manda no cinema.', dur: 3.6 },
-  { texto: 'Eu sou o Tomo, e hoje eu te conto Duna, de Frank Herbert, em um minuto. Sem spoiler do final!', dur: 5.0 },
-  { texto: 'Imagina um planeta inteiro coberto de areia. Sem chuva, sem rios, com um calor que mata em poucas horas. Esse é Arrakis.', dur: 6.6 },
-  { texto: 'Só que nessa areia existe a especiaria: a substância mais valiosa do universo. Quem controla Arrakis, controla todo mundo.', dur: 6.4 },
-  { texto: 'O Imperador entrega o planeta para a família Atreides. O jovem Paul, a mãe dele, Jessica, e o pai, o duque Leto, se mudam para lá.', dur: 7.0 },
-  { texto: 'Parece um presente... mas é uma armadilha. Os Harkonnen, inimigos antigos da família, preparam um ataque no meio da noite.', dur: 6.6 },
-  { texto: 'Paul e a mãe fogem para o deserto profundo, onde vivem os Fremen, o povo que aprendeu a sobreviver na areia.', dur: 5.8 },
-  { texto: 'E embaixo dessa areia vivem os vermes gigantes: criaturas do tamanho de prédios, que atacam qualquer coisa que faça barulho.', dur: 6.4 },
-  { texto: 'Entre os Fremen existe uma profecia sobre um messias vindo de outro mundo. E Paul começa a ter visões do futuro...', dur: 6.2 },
-  { texto: 'Vale a pena? Pra mim, nota 9. É política, religião e aventura num livro só. E o filme novo estreia dia 17 nos cinemas.', dur: 6.8 },
-  { texto: 'Me conta: você leu o livro ou só viu os filmes? Segue o Tomo pra ver o próximo livro!', dur: 4.6 },
+  { texto: 'Esse livro foi lançado em 1965... e até hoje manda no cinema.', dur: 5.954 },
+  { texto: 'Eu sou o Tomo, e hoje eu te conto Duna, de Frank Herbert, em um minuto. Sem spoiler do final!', dur: 5.936 },
+  { texto: 'Imagina um planeta inteiro coberto de areia. Sem chuva, sem rios, com um calor que mata em poucas horas. Esse é Arrakis.', dur: 7.437 },
+  { texto: 'Só que nessa areia existe a especiaria: a substância mais valiosa do universo. Quem controla Arrakis, controla todo mundo.', dur: 7.374 },
+  { texto: 'O Imperador entrega o planeta para a família Atreides. O jovem Paul, a mãe dele, Jessica, e o pai, o duque Leto, se mudam para lá.', dur: 11.349 },
+  { texto: 'Parece um presente... mas é uma armadilha. Os Harkonnen, inimigos antigos da família, preparam um ataque no meio da noite.', dur: 8.051 },
+  { texto: 'Paul e a mãe fogem para o deserto profundo, onde vivem os Fremen, o povo que aprendeu a sobreviver na areia.', dur: 6.312 },
+  { texto: 'E embaixo dessa areia vivem os vermes gigantes: criaturas do tamanho de prédios, que atacam qualquer coisa que faça barulho.', dur: 7.363 },
+  { texto: 'Entre os Fremen existe uma profecia sobre um messias vindo de outro mundo. E Paul começa a ter visões do futuro...', dur: 6.995 },
+  { texto: 'Vale a pena? Pra mim, nota 9. É política, religião e aventura num livro só. E o filme novo estreia dia 17 nos cinemas.', dur: 8.787 },
+  { texto: 'Me conta: você leu o livro ou só viu os filmes? Segue o Tomo pra ver o próximo livro!', dur: 5.116 },
 ];
 const PAUSA = 0.4;     // silêncio entre falas
 const INICIO = 0.5;    // antes da primeira fala

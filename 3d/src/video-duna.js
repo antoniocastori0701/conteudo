@@ -63,13 +63,64 @@ function ilhaDeserto(raio = 2.6) {
   return g;
 }
 
-function pessoa(cor, altura = 0.5, capuz = false) {
+// Bonequinho low-poly: corpo em cone, cabeça, olhos e cabelo simples.
+// cabelo: { cor, estilo: 'curto' | 'longo' | 'bagunçado' }; capuz = Fremen (rosto coberto, olhos azuis)
+function pessoa(cor, altura = 0.5, capuz = false, cabelo = { cor: 0x3b2a1e, estilo: 'curto' }) {
   const g = new THREE.Group();
-  const corpo = new THREE.Mesh(new THREE.ConeGeometry(0.13 * altura / 0.5, altura * 0.8, 6), plano(cor));
+  const k = altura / 0.5;
+  const corpo = new THREE.Mesh(new THREE.ConeGeometry(0.13 * k, altura * 0.8, 6), plano(cor));
   corpo.position.y = altura * 0.4;
-  const cabeca = new THREE.Mesh(new THREE.IcosahedronGeometry(0.08 * altura / 0.5, 1), plano(capuz ? cor : 0xf1c9a5));
+  const r = 0.08 * k;
+  const cabeca = new THREE.Group();
   cabeca.position.y = altura * 0.88;
+  const rosto = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 1), plano(capuz ? cor : 0xf1c9a5));
+  cabeca.add(rosto);
   g.add(corpo, cabeca);
+
+  // Olhos (Fremen têm olhos azuis brilhantes)
+  const branco = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3 });
+  const pupilaMat = capuz ? new THREE.MeshBasicMaterial({ color: 0x4fc3ff }) : new THREE.MeshStandardMaterial({ color: 0x1c1030, roughness: 0.2 });
+  for (const lado of [-1, 1]) {
+    const olho = new THREE.Group();
+    if (!capuz) {
+      const b = new THREE.Mesh(new THREE.SphereGeometry(r * 0.3, 10, 8), branco);
+      b.scale.z = 0.5;
+      olho.add(b);
+    }
+    const p = new THREE.Mesh(new THREE.SphereGeometry(r * (capuz ? 0.2 : 0.17), 10, 8), pupilaMat);
+    p.position.z = r * 0.1;
+    olho.add(p);
+    olho.position.set(lado * r * 0.38, r * 0.08, r * 0.86);
+    cabeca.add(olho);
+  }
+
+  if (capuz) {
+    // Capuz: cone sobre a cabeça
+    const c = new THREE.Mesh(new THREE.ConeGeometry(r * 1.25, r * 1.6, 6), plano(cor));
+    c.position.y = r * 0.75;
+    cabeca.add(c);
+  } else if (cabelo) {
+    const m = plano(cabelo.cor);
+    const topo = new THREE.Mesh(new THREE.SphereGeometry(r * 1.08, 8, 5, 0, Math.PI * 2, 0, Math.PI * 0.55), m);
+    topo.rotation.x = -0.25;
+    topo.position.set(0, r * 0.05, -r * 0.08);
+    cabeca.add(topo);
+    if (cabelo.estilo === 'longo') {
+      const tras = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.95, r * 1.15, r * 2.2, 7, 1, true, Math.PI * 0.5, Math.PI), m);
+      tras.position.set(0, -r * 0.7, -r * 0.05);
+      tras.material.side = THREE.DoubleSide;
+      cabeca.add(tras);
+    }
+    if (cabelo.estilo === 'bagunçado') {
+      for (let i = 0; i < 5; i++) {
+        const mecha = new THREE.Mesh(new THREE.ConeGeometry(r * 0.28, r * 0.6, 4), m);
+        const ang = -0.9 + i * 0.45;
+        mecha.position.set(Math.sin(ang) * r * 0.7, r * 0.85, Math.cos(ang) * r * 0.35);
+        mecha.rotation.set(0.5, 0, -ang * 0.6);
+        cabeca.add(mecha);
+      }
+    }
+  }
   return g;
 }
 
@@ -237,21 +288,16 @@ export function criar(largura, altura) {
   });
   const especiaria = particulas(60, 0xff8a1f, 0.06);
   deserto.add(especiaria);
-  const fugitivos = [pessoa(0x3d5a80, 0.85), pessoa(0x6b4f8a, 0.95)];
+  const CAB_PAUL = { cor: 0x2a1d16, estilo: 'bagunçado' }, CAB_JESSICA = { cor: 0x8a4b2a, estilo: 'longo' }, CAB_LETO = { cor: 0x2b2b2b, estilo: 'curto' };
+  const fugitivos = [pessoa(0x3d5a80, 0.85, false, CAB_PAUL), pessoa(0x6b4f8a, 0.95, false, CAB_JESSICA)];
   fugitivos.forEach((p) => deserto.add(p));
   const fremen = [0, 1, 2].map(() => pessoa(0x8a6a48, 0.85, true));
   fremen.forEach((p, i) => { p.position.set(1.3 - i * 0.45, 0.2, -0.9 - i * 0.25); deserto.add(p); });
-  const olhosFremen = fremen.map((p) => {
-    const o = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.025, 0.02), new THREE.MeshBasicMaterial({ color: 0x4fc3ff }));
-    o.position.set(0, 0.76, 0.1);
-    p.add(o);
-    return o;
-  });
   const minhoca = verme();
   deserto.add(minhoca);
   const poeira = particulas(40, 0xd9a35f, 0.08, false);
   deserto.add(poeira);
-  const profeta = pessoa(0x3d5a80, 1.0);
+  const profeta = pessoa(0x3d5a80, 1.0, false, CAB_PAUL);
   profeta.position.set(-1.2, 0.3, -0.6);
   deserto.add(profeta);
   const aneisLuz = [0, 1, 2].map((i) => {
@@ -273,7 +319,7 @@ export function criar(largura, altura) {
   const pal = palacio();
   pal.position.set(0, 0, -0.5);
   cidade.add(pal);
-  const familia = [pessoa(0x2f7a4a, 0.95), pessoa(0x6b4f8a, 0.85), pessoa(0x3d5a80, 0.7)];
+  const familia = [pessoa(0x2f7a4a, 0.95, false, CAB_LETO), pessoa(0x6b4f8a, 0.85, false, CAB_JESSICA), pessoa(0x3d5a80, 0.7, false, CAB_PAUL)];
   familia.forEach((p) => cidade.add(p));
   const naveA = nave(0x8aa0b8);
   naveA.scale.setScalar(1.7);
@@ -375,11 +421,10 @@ export function criar(largura, altura) {
         const k = tl / durCena;
         fugitivos.forEach((p, j) => {
           p.position.set(-2.0 + k * 2.6 + j * 0.25, 0.25 + Math.abs(Math.sin(tl * 8 + j)) * 0.04, 1.0 - k * 1.4 + j * 0.15);
-          p.rotation.y = -0.6;
+          p.rotation.y = 0.2;
         });
         const aparece = suave(entre(tl, durCena * 0.45, durCena * 0.6));
         fremen.forEach((p) => p.scale.setScalar(Math.max(0.0001, aparece)));
-        olhosFremen.forEach((o) => (o.visible = aparece > 0.5));
       }
       if (i === 7) {
         raio = 8.5; alt = 2.2; alvoY = 1.7; ang = 0.2 + tl * 0.04;
@@ -430,7 +475,7 @@ export function criar(largura, altura) {
         const anda = suave(entre(tl, 2.4, 5.5));
         familia.forEach((p, j) => {
           p.position.set(1.2 - anda * 1.0 - j * 0.3, 0.02, 1.1 - anda * 0.6 + j * 0.15);
-          p.rotation.y = -1.1;
+          p.rotation.y = -0.55;
           p.scale.setScalar(Math.max(0.0001, suave(entre(tl, 2.0 + j * 0.15, 2.4 + j * 0.15))));
         });
       } else {
